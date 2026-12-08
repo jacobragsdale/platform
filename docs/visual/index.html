@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The platform in pictures</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body id="start">
+<div class="shell">
+
+<nav class="rail" aria-label="Sections">
+<a class="brand" href="#start">The platform <span>in pictures</span></a>
+<div class="toc" id="toc">
+<a href="#chain">Morning chain</a>
+<a href="#layers">Layers and status</a>
+<a href="#data">One data contract</a>
+<a href="#cutover">Backend cutover</a>
+<a href="#contract">Execution contract</a>
+<a href="#boundaries">Production boundaries</a>
+<a href="#snapshots">Snapshots</a>
+<a href="#repos">Repositories</a>
+</div>
+<ul class="key" aria-label="Colour key"></ul>
+</nav>
+
+<main>
+<header>
+<p class="ver">Platform architecture 0.1.0</p>
+<h1>The platform in pictures</h1>
+<p class="lede">The platform is organized into three layers: Foundation, Execution, and Experience. Four repositories are built today (<code>fi-job-contract</code>, <code>trellis</code>, <code>etl-framework</code>, and <code>basis-ui</code>), and four are planned next (<code>fi-data</code>, <code>fi-datasets</code>, <code>fi-api-template</code>, and <code>trellis-console</code>). Core frameworks hold no firm-specific finance or dataset definitions, and pure job or model code never performs I/O.</p>
+<ul class="key" aria-label="Colour key">
+<li data-role="built">Built today</li>
+<li data-role="planned">Planned next</li>
+<li data-role="ops">Orchestration, Kustomize, and snapshots</li>
+<li data-role="bad">Failed or fail-fast</li>
+</ul>
+</header>
+
+<section id="chain">
+<h2>The morning chain</h2>
+<p>Upstream <code>etl-framework</code> preparation jobs, morning <code>trellis</code> portfolio optimization runs, and downstream <code>etl-framework</code> reporting jobs link into one Airflow 3 Asset graph. While legacy feeds still run on Control-M, downstream jobs signal <code>NotReady</code> (exit 3) so Airflow reschedules quietly without custom sensors. Switch the mode or select a step to inspect each handoff.</p>
+<figure class="fig gap">
+<div class="fig-bar">
+<span class="t"></span>
+<span class="segl">Mode<span class="seg"><button data-mode="asset" aria-pressed="true">Asset-driven</button><button data-mode="bridge" aria-pressed="false">Control-M bridge</button></span></span>
+<button class="btn" data-go="back">Back</button>
+<button class="btn" data-go="next">Next</button>
+<button class="btn" data-go="play">Play</button>
+</div>
+<div class="fig-body"><div id="chainfig"></div></div>
+<figcaption></figcaption>
+</figure>
+</section>
+
+<section id="layers">
+<h2>Layers and build status</h2>
+<p>Each repository owns one bounded job and declares strict dependency boundaries. <code>trellis</code> and <code>etl-framework</code> never depend on each other, neither framework ever imports <code>fi-datasets</code>, and orchestrator SDKs stay outside every framework package. Filter by build status or select any component to inspect its dependencies and exclusions.</p>
+<figure class="fig gap">
+<div class="fig-bar">
+<span class="t">Three-layer architecture</span>
+<span class="segl">Show<span class="seg"><button data-filter="all" aria-pressed="true">All</button><button data-filter="built" aria-pressed="false">Built</button><button data-filter="planned" aria-pressed="false">Planned</button><button data-filter="ops" aria-pressed="false">Ops</button></span></span>
+</div>
+<div class="fig-body"><div class="layer-grid" id="layerfig"></div></div>
+<figcaption id="layercap" aria-live="polite"></figcaption>
+</figure>
+</section>
+
+<section id="data">
+<h2>One data contract</h2>
+<p>A single <code>Row</code> schema and <code>Dataset</code> declaration serves optimizers, batch ETL jobs, HTTP APIs, and browser UIs without duplicating SQL or column types. Separating the generic <code>fi-data</code> engine from the <code>fi-datasets</code> catalog lets weekly catalog pull requests ship independently of engine releases. Select a consumer to see how it reads the contract.</p>
+<figure class="fig gap">
+<div class="fig-bar"><div class="chips" id="data-chips"></div></div>
+<div class="fig-body" id="data-body"></div>
+<figcaption id="data-cap" aria-live="polite"></figcaption>
+</figure>
+</section>
+
+<section id="cutover">
+<h2>Backend cutover</h2>
+<p>Multi-provider routing decouples logical datasets from physical backends. Consumer code never names a database or provider; active routing lives in <code>environments.toml</code> and progresses through four stages with shadow-diff reconciliation and isolated shadow failures. Select a stage to inspect its configuration and active backends.</p>
+<figure class="fig gap">
+<div class="fig-bar"><div class="chips" id="cut-chips"></div></div>
+<div class="fig-body" id="cut-body"></div>
+<figcaption id="cut-cap" aria-live="polite"></figcaption>
+</figure>
+</section>
+
+<section id="contract">
+<h2>Execution contract</h2>
+<p><code>fi-job-contract</code> gives <code>etl-framework</code>, <code>trellis</code>, and the central Airflow 3 DAG factory one set of exit codes (<code>0..7</code>), a phase-written JSON payload in <code>/dev/termination-log</code>, and pure pod classification via <code>classify_pod</code>. Soft actions fire only when a matching termination payload confirms the exit code. Select an exit code or pod state to see how the orchestrator responds.</p>
+<figure class="fig gap">
+<div class="fig-bar"><div class="chips" id="contract-chips"></div></div>
+<div class="fig-body"><div class="say" id="contract-banner"></div></div>
+<figcaption id="contract-cap" aria-live="polite"></figcaption>
+</figure>
+</section>
+
+<section id="boundaries">
+<h2>Production boundaries</h2>
+<p>Three repositories meet in production, each owning one concern with a machine-verifiable handoff between them. Job and model repos emit a flat v2 <code>manifest.json</code> and a pinned image digest; Airflow reads the manifest to generate DAGs; CI diffs the fail-closed <code>required_env_vars</code> and <code>required_secrets</code> lists against Kustomize templates. Select a repository to see what it owns and what it refuses.</p>
+<figure class="fig gap">
+<div class="fig-body"><div class="own-grid" id="own-grid"></div></div>
+<figcaption id="own-cap" aria-live="polite"></figcaption>
+</figure>
+</section>
+
+<section id="snapshots">
+<h2>Snapshots</h2>
+<p>Every <code>trellis</code> and <code>etl-framework</code> run writes its loaded inputs as immutable zstd Parquet files alongside <code>run.json</code> before deciding or publishing. Because <code>Params</code> never change what is loaded, one snapshot format solves QA replay, automated regression, and incident triage.</p>
+<div class="snap-grid gap" id="snap-grid"></div>
+</section>
+
+<section id="repos">
+<h2>Repositories and rollout</h2>
+<p>Repositories are built in public with <code>contoso</code> placeholders and cloned into private internal repositories in dependency order, resolving <code>PORT:</code> markers only in the private copy. Filter the table by status to separate built packages from planned work.</p>
+<figure class="fig gap">
+<div class="fig-bar">
+<span class="t">Platform repositories</span>
+<span class="segl">Status<span class="seg"><button data-rfilter="all" aria-pressed="true">All</button><button data-rfilter="built" aria-pressed="false">Built</button><button data-rfilter="planned" aria-pressed="false">Planned</button></span></span>
+</div>
+<div class="fig-body">
+<div class="scroll"><table class="cards" id="repos-table"><thead><tr><th>Repository</th><th>Layer</th><th>Status</th><th>Single job</th><th>Dependencies</th></tr></thead><tbody></tbody></table></div>
+</div>
+</figure>
+<h3>Rollout sequence</h3>
+<p>Packages move through three stages so core contracts stabilize before extraction and hard forks.</p>
+<ol class="strip gap" id="rollout-strip"></ol>
+</section>
+
+<footer></footer>
+</main>
+</div>
+<script src="facts.js"></script>
+<script src="kit.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
