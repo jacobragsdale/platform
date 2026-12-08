@@ -1,10 +1,10 @@
 # Porting to a private internal environment
 
-Platform repositories are developed in public GitHub repositories using `contoso` placeholders and cloned once into private internal repositories (hard-fork workflow). Work-specific addresses, registries, and internal package indexes are filled in only inside the private copy.
+Platform repositories are built in public GitHub repositories using `contoso` placeholders and cloned once into private internal repositories in dependency order (hard-fork workflow). Work-specific addresses, registries, and internal package indexes are filled in only inside the private copy by resolving every `PORT:` marker.
 
 ## Standard porting checklist
 
-1. Clone the public repository into the private internal host in dependency order (`fi-job-contract` -> `fi-data` -> `fi-datasets` -> `trellis` / `etl-framework` -> `basis-ui` -> `fi-api-template` -> `trellis-console`).
+1. Clone the public repository into the private internal host in dependency order (`fi-job-contract`, `fi-data`, `fi-datasets`, `trellis`, `etl-framework`, `basis-ui`, `fi-api-template`, `trellis-console`).
 2. Search for every `PORT:` marker (`grep -rn "PORT:" .`) and replace placeholders with internal values.
 3. Configure corporate proxy and certificate variables on Windows/WSL workstations:
    - `git config --global http.sslBackend schannel` (Windows)
@@ -14,6 +14,6 @@ Platform repositories are developed in public GitHub repositories using `contoso
 
 ## `PORT:` markers in this repository
 
-- `PORT:` Replace `contoso.azurecr.io` references in examples with the internal container registry hostname.
+- `PORT:` Replace `contoso.azurecr.io` references in `docs/architecture.md` and `docs/visual/facts.js` with the internal container registry hostname.
 - `PORT:` Add the internal repository URLs, internal PyPI / npm index URLs, and private team ownership table in the private copy only.
 - `PORT:` Add internal schedule milestones and business roadmap timelines only in the private copy, never in the public repository.
