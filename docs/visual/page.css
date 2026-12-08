@@ -183,6 +183,7 @@ svg text.h{font-weight:600}
 .comp b{font-size:13px;font-weight:600;color:var(--ink)}
 .comp span{font-size:11.5px;color:var(--c-ink,var(--ink2))}
 .comp[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.comp.rel{box-shadow:inset 0 0 0 1.5px var(--ink2)}
 .comp.dim{opacity:.28}
 @media(max-width:760px){.band{grid-template-columns:minmax(0,1fr)}.band-h{margin-bottom:2px}}
 
@@ -192,6 +193,7 @@ svg text.h{font-weight:600}
 
 .route-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .route-card{padding:12px 14px;border-radius:8px;border:1.25px solid var(--c,var(--line2));background:var(--c-bg,var(--raise));font-size:13px}
+.route-card.active{border-color:var(--ink2);background:var(--raise)}
 .route-card b{display:block;font-weight:600;color:var(--ink);margin-bottom:2px}
 .route-card span{color:var(--c-ink,var(--ink2));font-size:12px}
 .route-card.off{border-style:dashed;opacity:.55;background:var(--raise)}

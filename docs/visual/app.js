@@ -3,6 +3,9 @@
 {
 const { $, $$, esc, md, press, pickable } = Kit;
 
+const verEl = $(".ver");
+if (verEl) verEl.textContent = `Platform architecture ${FACTS.page.version}`;
+
 /* Keep a caption's height stable across presets so the page does not jump. */
 function lockHeight(cap, panels) {
   let fitted = 0;
@@ -28,7 +31,7 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
   const title = $(".fig-bar .t", fig), cap = $("figcaption", fig);
   const backBtn = $("[data-go=back]", fig), nextBtn = $("[data-go=next]", fig), playBtn = $("[data-go=play]", fig);
   const modeBtns = $$("#chain [data-mode]");
-  const questions = [["What happens", "what"], ["Handoff", "handoff"], ["If it fails", "fail"]];
+  const questions = [["What happens", "what"], ["Handoff", "handoff"], ["Failure or guard", "fail"]];
   const panel = s => `<dl class="steps" style="--q:${questions.length - 1}">${questions.filter(([, k]) => s[k]).map(([h, k]) => `<div><dt>${esc(h)}</dt><dd>${md(s[k])}</dd></div>`).join("")}</dl>`;
   let curMode = "asset", cur = 0, timer = 0;
 
@@ -59,7 +62,7 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
     const m = FACTS.chain.modes[mode];
     const stage = document.createElement("div");
     host.replaceChildren(stage);
-    Kit.lanes(stage, { lanes: FACTS.chain.lanes, steps: m.steps, things: m.things, edges: m.edges });
+    Kit.lanes(stage, { lanes: FACTS.chain.lanes, steps: m.steps, things: m.things, edges: m.edges, chain: m.chain !== false });
     showStep(0);
   };
 
@@ -79,7 +82,7 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
   drawMode(curMode);
 }
 
-/* 2. Layers and build status */
+/* 2. Layers and build status (with interactive dependency highlighting) */
 {
   const grid = $("#layerfig"), cap = $("#layercap");
   const filterBtns = $$("#layers [data-filter]");
@@ -89,9 +92,11 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
     ["Status", n.status],
     ["Single job", n.job],
     ["Depends on", n.depends],
-    ["Never imports", n.forbids],
+    ["Excluded", n.excluded],
   ]);
 
+  grid.setAttribute("role", "group");
+  grid.setAttribute("aria-label", `Three platform layers holding ${FACTS.layers.nodes.length} components grouped into Foundation, Execution, and Experience.`);
   grid.innerHTML = FACTS.layers.bands.map(b => {
     const items = FACTS.layers.nodes.filter(n => n.band === b.id).sort((a, c) => a.col - c.col);
     return `<div class="band"><div class="band-h"><b>${esc(b.title)}</b><small>${esc(b.note)}</small></div>`
@@ -101,13 +106,16 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
 
   const render = () => {
     press(filterBtns, $(`#layers [data-filter="${filter}"]`));
+    const cur = FACTS.layers.nodes.find(x => x.id === selected);
+    const depSet = new Set(cur.depends_ids || []);
+    const usedBySet = new Set(FACTS.layers.nodes.filter(x => (x.depends_ids || []).includes(cur.id)).map(x => x.id));
     $$(".comp", grid).forEach(el => {
       const n = FACTS.layers.nodes.find(x => x.id === el.dataset.comp);
       const match = filter === "all" || n.role === filter;
       el.classList.toggle("dim", !match);
+      el.classList.toggle("rel", n.id !== cur.id && (depSet.has(n.id) || usedBySet.has(n.id)));
       el.setAttribute("aria-pressed", String(n.id === selected));
     });
-    const cur = FACTS.layers.nodes.find(x => x.id === selected);
     cap.innerHTML = capFor(cur);
   };
 
@@ -127,9 +135,11 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
   render();
 }
 
-/* 3. One data contract, four consumers */
+/* 3. The data contract, four consumers */
 {
   const bar = $("#data-chips"), body = $("#data-body"), cap = $("#data-cap");
+  body.setAttribute("role", "region");
+  body.setAttribute("aria-label", "Selected consumer call snippet and build status.");
   bar.innerHTML = FACTS.data.consumers.map(c => `<button class="chip" data-consumer="${esc(c.id)}" aria-pressed="false">${esc(c.label)}</button>`).join("");
   const btns = $$(".chip", bar);
 
@@ -137,8 +147,8 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
   const show = id => {
     const c = FACTS.data.consumers.find(x => x.id === id);
     press(btns, $(`[data-consumer="${id}"]`, bar));
-    body.innerHTML = `<div class="two"><div class="src"><b>One Row + Dataset contract</b><pre><code>${esc(c.code)}</code></pre></div>`
-      + `<div class="route-card" data-role="${esc(c.role)}"><b>${esc(c.label)}</b><span>${c.role === "planned" ? "Planned consumer" : "Built today"}</span></div></div>`;
+    body.innerHTML = `<div class="two"><div class="src"><b>Row and Dataset consumer</b><pre><code>${esc(c.code)}</code></pre></div>`
+      + `<div class="route-card" data-role="${esc(c.role)}"><b>${esc(c.label)}</b><span>${esc(c.tag)}</span></div></div>`;
     cap.innerHTML = capFor(c);
   };
   pickable(bar, "data-consumer", show);
@@ -146,9 +156,11 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
   show(FACTS.data.consumers[0].id);
 }
 
-/* 4. Backend cutover without code edits */
+/* 4. Backend cutover without code edits (neutral backend cards; built in trellis 0.4.0) */
 {
   const bar = $("#cut-chips"), body = $("#cut-body"), cap = $("#cut-cap");
+  body.setAttribute("role", "region");
+  body.setAttribute("aria-label", "environments.toml routing snippet and active backend providers for the selected cutover stage.");
   bar.innerHTML = FACTS.cutover.stages.map(s => `<button class="chip" data-stage="${esc(s.id)}" aria-pressed="false">${esc(s.label)}</button>`).join("");
   const btns = $$(".chip", bar);
 
@@ -161,8 +173,8 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
     const v2Label = s.primary === "target_v2" ? "Primary backend" : s.shadow === "target_v2" ? "Shadow (isolated comparison)" : "Inactive";
     body.innerHTML = `<div class="two"><div class="src"><b>environments.toml</b><pre><code>${esc(s.config)}</code></pre></div>`
       + `<div class="route-row">`
-      + `<div class="route-card${legActive ? "" : " off"}" data-role="${legActive ? "built" : ""}"><b>legacy</b><span>${legActive ? "Primary backend" : "Inactive"}</span></div>`
-      + `<div class="route-card${v2Active ? "" : " off"}" data-role="${s.primary === "target_v2" ? "ops" : s.shadow ? "planned" : ""}"><b>target_v2</b><span>${esc(v2Label)}</span></div>`
+      + `<div class="route-card${legActive ? " active" : " off"}"><b>legacy</b><span>${legActive ? "Primary backend" : "Inactive"}</span></div>`
+      + `<div class="route-card${v2Active ? " active" : " off"}"><b>target_v2</b><span>${esc(v2Label)}</span></div>`
       + `</div></div>`;
     cap.innerHTML = capFor(s);
   };
@@ -171,7 +183,7 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
   show(FACTS.cutover.stages[0].id);
 }
 
-/* 5. One execution contract across runtimes */
+/* 5. Execution contract across runtimes (neutral for non-failure verdicts, bad only for fail-fast) */
 {
   const bar = $("#contract-chips"), cap = $("#contract-cap"), banner = $("#contract-banner");
   bar.innerHTML = FACTS.contract.cases.map(c => `<button class="chip" data-case="${esc(c.id)}" aria-pressed="false">${esc(c.label)}</button>`).join("");
@@ -180,14 +192,15 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
   const capFor = c => kvHtml([
     ["Termination status or pod signal", c.term],
     ["classify_pod verdict", c.verdict],
-    ["Airflow 3 action", c.airflow],
+    ["Planned Airflow 3 action", c.airflow],
     ["Alerting and recovery", c.alert],
   ]);
   const show = id => {
     const c = FACTS.contract.cases.find(x => x.id === id);
     press(btns, $(`[data-case="${id}"]`, bar));
-    banner.setAttribute("data-role", c.role);
-    banner.innerHTML = `${esc(c.kind)}: ${esc(c.label)}  (${md(c.verdict)})`;
+    if (c.fail_fast) banner.setAttribute("data-role", "bad");
+    else banner.removeAttribute("data-role");
+    banner.innerHTML = `${esc(c.kind)} ${esc(c.label)}: verdict ${md(c.verdict)}`;
     cap.innerHTML = capFor(c);
   };
   pickable(bar, "data-case", show);
@@ -198,12 +211,14 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
 /* 6. Who owns what in production */
 {
   const host = $("#own-grid"), cap = $("#own-cap");
+  host.setAttribute("role", "group");
+  host.setAttribute("aria-label", "Three production repository owners: Model or job repo, Central Airflow 3 DAGs repo, and Infrastructure Kustomize repo.");
   host.innerHTML = FACTS.boundaries.owners.map(o =>
     `<button class="own-card" data-owner="${esc(o.id)}" data-role="${esc(o.role)}" aria-pressed="false"><b>${esc(o.title)}</b><span>${esc(o.tag)}</span></button>`
   ).join("");
   const btns = $$(".own-card", host);
 
-  const capFor = o => kvHtml([["Owns", o.owns], ["Handoff contract", o.handoff], ["Never holds", o.forbids]]);
+  const capFor = o => kvHtml([["Owns", o.owns], ["Handoff contract", o.handoff], ["Never holds", o.excluded]]);
   const show = id => {
     const o = FACTS.boundaries.owners.find(x => x.id === id);
     press(btns, $(`[data-owner="${id}"]`, host));
@@ -216,7 +231,10 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
 
 /* 7. Snapshots do three jobs */
 {
-  $("#snap-grid").innerHTML = FACTS.snapshots.uses.map(u =>
+  const host = $("#snap-grid");
+  host.setAttribute("role", "group");
+  host.setAttribute("aria-label", "Three uses of immutable Parquet snapshots: deterministic QA replay, regression and planned scenarios, and what-ifs and triage.");
+  host.innerHTML = FACTS.snapshots.uses.map(u =>
     `<div class="snap-card" data-role="${esc(u.role)}"><b>${esc(u.label)}</b>`
     + `<p><strong>Problem:</strong> ${md(u.problem)}</p>`
     + `<p><strong>Mechanism:</strong> ${md(u.how)}</p>`
@@ -245,7 +263,7 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
   drawRows("all");
 
   $("#rollout-strip").innerHTML = FACTS.repos.stages.map(s =>
-    `<li data-role="${esc(s.role)}"><b>${esc(s.title)}</b>${md(s.text)}</li>`
+    `<li${s.role ? ` data-role="${esc(s.role)}"` : ""}><b>${esc(s.title)}</b>${md(s.text)}</li>`
   ).join("");
 }
 
