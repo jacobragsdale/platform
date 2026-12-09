@@ -4,7 +4,7 @@ Platform repositories are built in public GitHub repositories using `contoso` pl
 
 ## Standard porting checklist
 
-1. Clone the public repository into the private internal host in dependency order (`fi-job-contract`, `fi-data`, `fi-datasets`, `trellis`, `etl-framework`, `basis-ui`, `fi-api-template`, `trellis-console`).
+1. Clone the public repository into the private internal host in dependency order (`fi-job-contract`, `fi-core`, `fi-datasets`, `trellis`, `job-framework`, `basis-ui`, `fi-api-template`, `trellis-console`).
 2. Search for every `PORT:` marker (`grep -rn "PORT:" .`) and replace placeholders with internal values.
 3. Configure corporate proxy and certificate variables on Windows/WSL workstations:
    - `git config --global http.sslBackend schannel` (Windows)
