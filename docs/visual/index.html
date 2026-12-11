@@ -78,7 +78,7 @@
 
 <section id="cutover">
 <h2>Backend cutover</h2>
-<p>Multi-provider routing and shadow reconciliation are built in <code>fi-core</code> v0.2.0 and shared by <code>trellis</code> and <code>job-framework</code>. Active routing lives in <code>environments.toml</code> across four stages with isolated shadow failures. Select a stage to inspect its configuration and active backends.</p>
+<p>Multi-provider routing and shadow reconciliation are built in <code>fi-core</code> v0.3.0 and shared by <code>trellis</code> and <code>job-framework</code>. Active routing lives in <code>environments.toml</code> across four stages with isolated shadow failures and split <code>atol</code>/<code>rtol</code> tolerances. Select a stage to inspect its configuration and active backends.</p>
 <figure class="fig gap">
 <div class="fig-bar"><div class="chips" id="cut-chips"></div></div>
 <div class="fig-body" id="cut-body"></div>
@@ -88,7 +88,7 @@
 
 <section id="contract">
 <h2>Execution contract</h2>
-<p><code>fi-core</code> (built, v0.2.0) defines exit codes <code>0..7</code> (<code>ExitCode</code>) and a phase-written JSON payload in <code>/dev/termination-log</code> (<code>fi_core.status</code>). Pod classification is planned: the Airflow 3 DAG factory would read that payload as JSON, and soft verdicts fire only when a matching termination payload confirms the exit code (and <code>side_effects == "none"</code> for exit 4). Select an exit code or pod state to see the verdict and planned Airflow 3 response.</p>
+<p><code>fi-core</code> (built, v0.3.0) defines exit codes <code>0..7</code> (<code>ExitCode</code>) and a phase-written JSON payload in <code>/dev/termination-log</code> (<code>fi_core.status</code>). Both <code>job run</code> and <code>trellis run</code> are dry-run by default and require <code>--publish</code> to write or deliver outputs. Pod classification is planned: the Airflow 3 DAG factory would read that payload as JSON, and soft verdicts fire only when a matching termination payload confirms the exit code (and <code>side_effects == "none"</code> for exit 4). Select an exit code or pod state to see the verdict and planned Airflow 3 response.</p>
 <figure class="fig gap">
 <div class="fig-bar"><div class="chips" id="contract-chips"></div></div>
 <div class="fig-body"><div class="say" id="contract-banner"></div></div>

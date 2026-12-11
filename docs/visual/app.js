@@ -156,7 +156,7 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
   show(FACTS.data.consumers[0].id);
 }
 
-/* 4. Backend cutover without code edits (neutral backend cards; built in fi-core 0.2.0) */
+/* 4. Backend cutover without code edits (neutral backend cards; built in fi-core 0.3.0) */
 {
   const bar = $("#cut-chips"), body = $("#cut-body"), cap = $("#cut-cap");
   body.setAttribute("role", "region");
