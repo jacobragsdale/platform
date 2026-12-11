@@ -156,7 +156,7 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
   show(FACTS.data.consumers[0].id);
 }
 
-/* 4. Backend cutover without code edits (neutral backend cards; built in trellis 0.4.0) */
+/* 4. Backend cutover without code edits (neutral backend cards; built in fi-core 0.2.0) */
 {
   const bar = $("#cut-chips"), body = $("#cut-body"), cap = $("#cut-cap");
   body.setAttribute("role", "region");
@@ -191,7 +191,7 @@ const kvHtml = pairs => `<dl class="kv">${pairs.map(([k, v]) => `<div><dt>${esc(
 
   const capFor = c => kvHtml([
     ["Termination status or pod signal", c.term],
-    ["classify_pod verdict", c.verdict],
+    ["Planned classifier verdict", c.verdict],
     ["Planned Airflow 3 action", c.airflow],
     ["Alerting and recovery", c.alert],
   ]);

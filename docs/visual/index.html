@@ -28,7 +28,7 @@
 <header>
 <p class="ver"></p>
 <h1>The platform in pictures</h1>
-<p class="lede">The platform is organized into three layers: Foundation, Execution, and Experience. Five repositories are built today (<code>fi-job-contract</code>, <code>trellis</code>, <code>etl-framework</code>, <code>basis-ui</code>, and this <code>platform</code> docs hub), while four repositories (<code>fi-data</code>, <code>fi-datasets</code>, <code>fi-api-template</code>, and <code>trellis-console</code>) and the Airflow 3 / Kustomize orchestration glue are planned next. Core frameworks hold no firm-specific finance or dataset definitions, and pure job or model code never performs I/O.</p>
+<p class="lede">The platform is organized into three layers: Foundation, Execution, and Experience. Five repositories are built today (<code>fi-core</code>, <code>trellis</code>, <code>job-framework</code>, <code>basis-ui</code>, and this <code>platform</code> docs hub), and the built Python stack is three packages: <code>fi-core</code> underneath, the two frameworks on top. Three repositories (<code>fi-datasets</code>, <code>fi-api-template</code>, and <code>trellis-console</code>) and the Airflow 3 / Kustomize orchestration glue are planned next. Core frameworks hold no firm-specific finance or dataset definitions, and pure job or model code never performs I/O.</p>
 <ul class="key" aria-label="Colour key">
 <li data-role="built">Built today</li>
 <li data-role="planned">Planned next</li>
@@ -39,7 +39,7 @@
 
 <section id="chain">
 <h2>The morning chain</h2>
-<p>Upstream <code>etl-framework</code> preparation jobs, morning <code>trellis</code> portfolio optimization runs, and downstream <code>etl-framework</code> reporting jobs are designed to link into one planned Airflow 3 Asset graph using <code>fi://</code> URIs from built flat v2 manifests. While legacy feeds still run on Control-M, downstream jobs signal <code>NotReady</code> (exit 3) so Airflow reschedules quietly without paging. Switch the mode or select a step to inspect each handoff.</p>
+<p>Upstream <code>job-framework</code> preparation jobs, morning <code>trellis</code> portfolio optimization runs, and downstream <code>job-framework</code> reporting jobs are designed to link into one planned Airflow 3 Asset graph using <code>fi://</code> URIs from built schema 3 manifests. While legacy feeds still run on Control-M, downstream jobs signal <code>NotReady</code> (exit 3) so Airflow reschedules quietly without paging. Switch the mode or select a step to inspect each handoff.</p>
 <figure class="fig gap">
 <div class="fig-bar">
 <span class="t"></span>
@@ -55,7 +55,7 @@
 
 <section id="layers">
 <h2>Layers and build status</h2>
-<p>Every repository owns one bounded job. <code>trellis</code> and <code>etl-framework</code> never depend on each other, neither framework ever imports <code>fi-datasets</code>, and no core framework imports Airflow or Kubernetes SDKs. Filter by build status or select a component to highlight its direct dependencies and inspect its boundaries.</p>
+<p>Every repository owns one bounded job. <code>trellis</code> and <code>job-framework</code> never depend on each other, both build only on <code>fi-core</code>, neither framework ever imports <code>fi-datasets</code>, and no core framework imports Airflow or Kubernetes SDKs. Filter by build status or select a component to highlight its direct dependencies and inspect its boundaries.</p>
 <figure class="fig gap">
 <div class="fig-bar">
 <span class="t">Three-layer architecture</span>
@@ -68,7 +68,7 @@
 
 <section id="data">
 <h2>The data contract</h2>
-<p>Today <code>trellis</code> and <code>etl-framework</code> each declare their own <code>Row</code> and input types; planned <code>fi-data</code> and <code>fi-datasets</code> converge them so one <code>Row</code> schema and <code>Dataset</code> declaration serves optimizers, batch jobs, HTTP APIs, and browser UIs. Keeping <code>fi-datasets</code> separate from <code>fi-data</code> lets weekly catalog PRs ship without coupling to engine releases. Select a consumer to see its current and planned shape.</p>
+<p><code>fi-core</code> (<code>fi_core.data</code>) converges <code>Row</code> and <code>Dataset</code> declarations across <code>trellis</code> and <code>job-framework</code> (and planned <code>fi-datasets</code> and <code>fi-api-template</code>) so one <code>Row</code> schema and <code>Dataset</code> declaration serves optimizers, batch jobs, HTTP APIs, and browser UIs. Keeping planned <code>fi-datasets</code> separate from <code>fi-core</code> lets weekly catalog PRs ship without coupling to engine releases. Select a consumer to see its shape.</p>
 <figure class="fig gap">
 <div class="fig-bar"><div class="chips" id="data-chips"></div></div>
 <div class="fig-body" id="data-body"></div>
@@ -78,7 +78,7 @@
 
 <section id="cutover">
 <h2>Backend cutover</h2>
-<p>Multi-provider routing and shadow reconciliation are built in <code>trellis</code> v0.4.0 and planned for extraction into <code>fi-data</code> so <code>etl-framework</code> and APIs share them. Active routing lives in <code>environments.toml</code> across four stages with isolated shadow failures. Select a stage to inspect its configuration and active backends.</p>
+<p>Multi-provider routing and shadow reconciliation are built in <code>fi-core</code> v0.2.0 and shared by <code>trellis</code> and <code>job-framework</code>. Active routing lives in <code>environments.toml</code> across four stages with isolated shadow failures. Select a stage to inspect its configuration and active backends.</p>
 <figure class="fig gap">
 <div class="fig-bar"><div class="chips" id="cut-chips"></div></div>
 <div class="fig-body" id="cut-body"></div>
@@ -88,7 +88,7 @@
 
 <section id="contract">
 <h2>Execution contract</h2>
-<p><code>fi-job-contract</code> (built, v0.3.0) defines exit codes <code>0..7</code>, a phase-written JSON payload in <code>/dev/termination-log</code>, and pure pod classification via <code>classify_pod</code>. Soft verdicts fire only when a matching termination payload confirms the exit code (and <code>side_effects == "none"</code> for exit 4). Select an exit code or pod state to see the verdict and planned Airflow 3 response.</p>
+<p><code>fi-core</code> (built, v0.2.0) defines exit codes <code>0..7</code> (<code>ExitCode</code>) and a phase-written JSON payload in <code>/dev/termination-log</code> (<code>fi_core.status</code>). Pod classification is planned: the Airflow 3 DAG factory would read that payload as JSON, and soft verdicts fire only when a matching termination payload confirms the exit code (and <code>side_effects == "none"</code> for exit 4). Select an exit code or pod state to see the verdict and planned Airflow 3 response.</p>
 <figure class="fig gap">
 <div class="fig-bar"><div class="chips" id="contract-chips"></div></div>
 <div class="fig-body"><div class="say" id="contract-banner"></div></div>
@@ -98,7 +98,7 @@
 
 <section id="boundaries">
 <h2>Production boundaries</h2>
-<p>Three repositories meet in production, each owning one concern with a machine-verifiable handoff between them. Job and model repos emit a flat v2 <code>manifest.json</code> and a pinned image digest; the planned Airflow 3 factory reads the manifest to generate DAGs; CI diffs the flat top-level <code>required_env_vars</code> and <code>required_secrets</code> lists against Kustomize templates. Select a repository to see what it owns and what it excludes.</p>
+<p>Three repositories meet in production, each owning one concern with a machine-verifiable handoff between them. Job and model repos emit a <code>manifest.json</code> (schema 3) and a pinned image digest; the planned Airflow 3 factory reads the manifest to generate DAGs; CI diffs the flat top-level <code>required_env_vars</code> and <code>required_secrets</code> lists against Kustomize templates. Select a repository to see what it owns and what it excludes.</p>
 <figure class="fig gap">
 <div class="fig-body"><div class="own-grid" id="own-grid"></div></div>
 <figcaption id="own-cap" aria-live="polite"></figcaption>
@@ -107,7 +107,7 @@
 
 <section id="snapshots">
 <h2>Snapshots</h2>
-<p>Every <code>trellis</code> and <code>etl-framework</code> run writes its loaded inputs as immutable zstd Parquet files alongside <code>run.json</code> before deciding or publishing. Because <code>Params</code> never change what is loaded, one snapshot format supports QA replay, regression and planned scenarios, and incident triage.</p>
+<p>Every <code>trellis</code> and <code>job-framework</code> run writes its loaded inputs as immutable zstd Parquet files alongside <code>run.json</code> before deciding or publishing. Because <code>Params</code> never change what is loaded, one snapshot format supports QA replay, regression and planned scenarios, and incident triage.</p>
 <div class="snap-grid gap" id="snap-grid"></div>
 </section>
 
