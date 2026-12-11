@@ -8,8 +8,8 @@ Open [docs/visual/index.html](docs/visual/index.html) directly from disk (no bui
 
 The platform is organized into three layers. Every repository owns one bounded job, enforces its own boundaries with deterministic checks, and distinguishes clearly between components built today and components planned next.
 
-- **Foundation:** `fi-core` (built, v0.2.0, shared data engine `fi_core.data`, runtime utilities, and the execution contract: exit codes, termination log, `manifest.json`) and `fi-datasets` (planned firm catalog and `environments.toml`). The former `fi-job-contract` package was folded into `fi-core` 0.2.0 and retired.
-- **Execution:** `trellis` (built, v0.6.0, portfolio optimization framework on `fi-core`), `job-framework` (built, v0.3.0, batch jobs framework on `fi-core`, renamed from `etl-framework`), plus the planned central Airflow 3 DAG factory and Kustomize deployment boundary.
+- **Foundation:** `fi-core` (built, v0.3.0, shared data engine `fi_core.data`, runtime utilities, opt-in desktop Key Vault auth `ficore`, and the execution contract: exit codes, termination log, `manifest.json`) and `fi-datasets` (planned firm catalog and `environments.toml`). The former `fi-job-contract` package was folded into `fi-core` 0.2.0 and retired.
+- **Execution:** `trellis` (built, v0.7.0, portfolio optimization framework on `fi-core`), `job-framework` (built, v0.4.0, batch jobs framework on `fi-core`, renamed from `etl-framework`), plus the planned central Airflow 3 DAG factory and Kustomize deployment boundary.
 - **Experience:** `basis-ui` (built, `@basis/ui` and `@basis/parallax`), `fi-api-template` (planned two-route FastAPI + Arrow IPC starter), and `trellis-console` (planned UI and scenarios plugin over `trellis` snapshots).
 
 ## Companion visual docs
